@@ -1,0 +1,39 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "编译",
+			"type": "npm",
+			"script": "compile",
+			"problemMatcher": "$tsc",
+			"group": "build"
+		},
+		{
+			"type": "npm",
+			"script": "watch",
+			"problemMatcher": "$tsc-watch",
+			"isBackground": true,
+			"group": "build"
+		},
+		{
+			"label": "打包 VSIX",
+			"type": "shell",
+			"command": "npm run package:vsix",
+			"options": { "cwd": "${workspaceFolder}" },
+			"problemMatcher": [],
+			"group": "build",
+			"presentation": { "reveal": "always", "panel": "shared" }
+		},
+		{
+			"label": "运行扩展测试窗口（不调试）",
+			"type": "process",
+			"command": "node",
+			"args": ["${workspaceFolder}/.vscode/open-test-window.cjs", "${execPath}"],
+			//"dependsOn": "编译",
+			"isBackground": false,
+			"problemMatcher": [
+				"$tsc"
+			]
+		}
+	]
+}

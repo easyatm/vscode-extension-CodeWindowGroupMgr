@@ -1,0 +1,18 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "运行工作区窗口组",
+            "type": "extensionHost",
+            "request": "launch",
+            "port":16666,
+            "args": [
+                "--extensionDevelopmentPath=${workspaceFolder}"
+            ],
+            "outFiles": [
+                "${workspaceFolder}/out/**/*.js"
+            ],
+            //"preLaunchTask": "编译"
+        }
+    ]
+}

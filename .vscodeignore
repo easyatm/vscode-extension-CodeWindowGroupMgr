@@ -1,0 +1,6 @@
+src/**
+.vscode/**
+.vscode-test/**
+out/test/**
+**/*.map
+*.vsix

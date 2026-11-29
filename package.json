@@ -1,0 +1,105 @@
+{
+  "name": "code-window-group-mgr",
+  "displayName": "工作区窗口组",
+  "description": "管理本地与远程工作区窗口组",
+  "version": "0.1.26112902",
+  "publisher": "easyatm",
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "extensionKind": [
+    "ui"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./out/extension.js",
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "bump-version": "node .vscode/bumpVersion.cjs",
+    "package:vsix": "npm run bump-version && vsce package --allow-missing-repository --skip-license",
+    "vscode:prepublish": "npm run compile",
+    "test": "npm run compile && mocha out/test/store.test.js",
+    "test:host": "vscode-test"
+  },
+  "devDependencies": {
+    "@types/mocha": "^10.0.0",
+    "@types/node": "^22.0.0",
+    "@types/proper-lockfile": "^4.1.4",
+    "@types/vscode": "1.100.0",
+    "@vscode/test-cli": "^0.0.12",
+    "@vscode/test-electron": "^2.5.0",
+    "@vscode/vsce": "^3.6.2",
+    "mocha": "^11.0.0",
+    "typescript": "~5.9.3"
+  },
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "windowGroups",
+          "title": "工作区窗口组",
+          "icon": "resources/windows.svg"
+        }
+      ]
+    },
+    "views": {
+      "windowGroups": [
+        {
+          "id": "windowGroups.list",
+          "name": "工作区组"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "windowGroups.list",
+        "contents": "还没有工作区组。\n[创建组](command:windowGroups.create)"
+      }
+    ],
+    "commands": [
+      {
+        "command": "windowGroups.create",
+        "title": "创建工作区组",
+        "icon": "$(add)"
+      },
+      {
+        "command": "windowGroups.edit",
+        "title": "修改工作区组",
+        "icon": "$(edit)"
+      },
+      {
+        "command": "windowGroups.view",
+        "title": "查看工作区组",
+        "icon": "$(open-preview)"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "windowGroups.create",
+          "when": "view == windowGroups.list",
+          "group": "navigation"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "windowGroups.edit",
+          "when": "view == windowGroups.list",
+          "group": "inline"
+        },
+        {
+          "command": "windowGroups.view",
+          "when": "view == windowGroups.list"
+        }
+      ]
+    }
+  },
+  "dependencies": {
+    "proper-lockfile": "^4.1.2"
+  }
+}

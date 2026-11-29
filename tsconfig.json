@@ -1,0 +1,1 @@
+{"compilerOptions":{"module":"Node16","target":"ES2022","outDir":"out","rootDir":"src","lib":["ES2022"],"types":["node","mocha"],"sourceMap":true,"strict":true}}
