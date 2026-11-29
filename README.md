@@ -41,16 +41,16 @@ Save projects from separate VS Code windows as a named group. For example, a “
 Requires VS Code Desktop 1.100.0 or later. Extension ID: `easyatm.code-window-group-mgr`.
 
 1. Install the extension locally and open the folders or `.code-workspace` files you want to group. For WSL and Remote-SSH, you do not need to install this manager on the remote side.
-2. Select the overlapping-windows icon in the Activity Bar and click **+**. Enter a group name, clear the checkboxes for any workspaces you want to leave out, and click **Save group (保存组)**. Clearing a checkbox does not close the window.
-3. Select the group in the sidebar and click **Open group (打开组)**. Workspaces that are already open are skipped, and other windows are left alone.
+2. Select the overlapping-windows icon in the Activity Bar and click **+**. Enter a group name, clear the checkboxes for any workspaces you want to leave out, and click **Save group**. Clearing a checkbox does not close the window.
+3. Select the group in the sidebar and click **Open group**. Workspaces that are already open are skipped, and other windows are left alone.
 
 ## Managing groups and windows
 
 - **View members:** Select a group in the sidebar to see each workspace’s path and status. Online members appear first, marked with a colored bar and a solid dot. Offline members appear at the bottom. Remote paths include the WSL distribution or SSH host so you can tell projects with the same name apart.
-- **Edit a group:** Click the pencil icon or **Edit group (修改组)** to rename the group, change its members, or add a folder or `.code-workspace` file manually. Automatic status updates preserve your edits and selections. Clearing a checkbox and saving removes the workspace from the group without closing its window.
-- **Open or close members:** **Open group (打开组)** opens each offline member in a separate window. Use the button beside a member to open or close just that workspace. Before closing, the manager shows the path and the number of matching windows. The workspace stays in the group.
-- **Close windows outside the group:** Click **Close windows outside the group (关闭组外窗口)** to review the list before confirming. Group members stay open, and VS Code handles any prompts for unsaved changes.
-- **Delete a group:** Click **Delete group (删除组)** and confirm. This removes only the group record, without closing windows or deleting project files. You can reuse the name afterward.
+- **Edit a group:** Click the pencil icon or **Edit group** to rename the group, change its members, or add a folder or `.code-workspace` file manually. Automatic status updates preserve your edits and selections. Clearing a checkbox and saving removes the workspace from the group without closing its window.
+- **Open or close members:** **Open group** opens each offline member in a separate window. Use the button beside a member to open or close just that workspace. Before closing, the manager shows the path and the number of matching windows. The workspace stays in the group.
+- **Close windows outside the group:** Click **Close windows outside the group** to review the list before confirming. Group members stay open, and VS Code handles any prompts for unsaved changes.
+- **Delete a group:** Click **Delete group** and confirm. This removes only the group record, without closing windows or deleting project files. You can reuse the name afterward.
 
 ## Frequently asked questions
 
