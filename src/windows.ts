@@ -7,6 +7,10 @@ import { Member } from './store';
 interface Endpoint { id: string; port: number; token: string }
 export interface LiveWindow { endpoint: Endpoint; member: Member }
 
+export function memberWindows(member: Member, live: LiveWindow[]): LiveWindow[] {
+  return live.filter(item => item.member.uri === member.uri);
+}
+
 export class Windows {
   private readonly id = randomUUID();
   private readonly token = randomUUID();

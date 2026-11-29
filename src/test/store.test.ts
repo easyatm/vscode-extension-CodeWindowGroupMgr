@@ -3,7 +3,7 @@ import * as fs from 'node:fs/promises';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { GroupStore, Member } from '../store';
-import { Windows } from '../windows';
+import { memberWindows, Windows } from '../windows';
 
 const folder: Member = {kind:'folder', name:'项目', uri:'file:///C:/project'};
 const remote: Member = {kind:'workspace', name:'远程项目', uri:'vscode-remote://wsl+Ubuntu/home/me/project.code-workspace'};
@@ -44,6 +44,12 @@ describe('工作区组', () => {
     const other = await store.save(undefined,'其他',[remote]);
     await assert.rejects(store.save(other,'DEV',[remote]),/已存在/);
     await store.save(other,'其他',[folder]);
+  });
+  it('单成员操作仅匹配该 URI，不影响另一主机的同名成员', () => {
+    const peer = {...remote, uri:remote.uri.replace('wsl+Ubuntu','ssh-remote+dev')};
+    const live = [remote,peer,remote].map((member,index) => ({member, endpoint:{port:1,token:'test',id:String(index)}}));
+    assert.deepEqual(memberWindows(remote,live),[live[0],live[2]]);
+    assert.deepEqual(memberWindows(folder,live),[]);
   });
   it('实时发现其他窗口，拒绝过期关闭请求，忽略空窗口', async () => {
     let current: Member | undefined = remote;

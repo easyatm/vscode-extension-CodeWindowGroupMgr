@@ -1,9 +1,9 @@
 import * as vscode from 'vscode';
 import * as path from 'node:path';
-import { watch } from 'node:fs';
+import { readFileSync, watch } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import { Group, GroupStore, Member } from './store';
-import { Windows } from './windows';
+import { memberWindows, Windows } from './windows';
 
 function memberOf(uri: vscode.Uri, kind: Member['kind']): Member {
   return { uri: uri.toString(), name: path.posix.basename(uri.path) || uri.authority || uri.path, kind };
@@ -21,13 +21,15 @@ export function displayLocation(value: string): string {
   const host = remote ? `${remote[1].toLowerCase() === 'wsl' ? 'WSL' : 'SSH'}: ${remote[2]}` : uri.authority || uri.scheme;
   return `${host} · ${uri.path}`;
 }
-function escapeHtml(value: string) {
-  return value.replace(/[&<>"']/g, character => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[character]!));
+export function fillEditorTemplate(template: string, tokens: Record<string, string>) {
+  const entities: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+  return template.replace(/\{\{(\w+)\}\}/g, (_, key: string) => tokens[key].replace(/[&<>"']/g, character => entities[character]));
 }
 let registry: Windows | undefined;
 export async function deactivate() { await registry?.stop(); }
 
 export async function activate(context: vscode.ExtensionContext) {
+  const editorTemplate = readFileSync(context.asAbsolutePath('resources/editor.html'), 'utf8');
   const root = context.globalStorageUri.fsPath;
   const groups = new GroupStore(path.join(root,'groups'));
   const windows = registry = new Windows(path.join(root,'sessions'), current, () => {
@@ -63,20 +65,13 @@ export async function activate(context: vscode.ExtensionContext) {
     const panel = vscode.window.createWebviewPanel('windowGroups.editor', base?.name ?? '创建工作区组', vscode.ViewColumn.Active, {enableScripts:true,retainContextWhenHidden:true,localResourceRoots:[vscode.Uri.joinPath(context.extensionUri,'resources')]});
     function render() {
       const viewing = mode === 'view';
-      const rows = [...candidates.values()].filter(member => !viewing || selected.has(member.uri)).map(member => {
-        const folder = member.kind === 'folder';
-        const isOnline = online.has(member.uri);
-        const iconPath = folder ? 'M2 4h5l2 2h9v10H2z' : 'M4 2h8l4 4v12H4z M12 2v5h4 M7 10h6 M7 13h6';
-        const icon = `<svg class="kind-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="${iconPath}"/></svg>`;
-        return `<label class="row ${isOnline?'online':'offline'}" data-uri="${escapeHtml(member.uri)}">${viewing?'':`<input type="checkbox" value="${escapeHtml(member.uri)}" ${selected.has(member.uri)?'checked':''}>`}${icon}<span><strong>${escapeHtml(member.name)}</strong><small>${escapeHtml(displayLocation(member.uri))}</small></span><span class="status">${folder?'文件夹':'工作区文件'} · <b>${isOnline?'在线':'离线'}</b></span></label>`;
-      }).join('');
+      const members = [...candidates.values()].filter(member => !viewing || selected.has(member.uri)).map(member => ({
+        ...member, location: displayLocation(member.uri), selected: selected.has(member.uri), online: online.has(member.uri)
+      }));
       const nonce = randomUUID();
-      const asset = (file: string) => panel.webview.asWebviewUri(vscode.Uri.joinPath(context.extensionUri,'resources',file)).toString();
       panel.title = viewing ? name : mode === 'edit' ? `修改：${name}` : '创建工作区组';
-      const actions = viewing
-        ? '<button data-action="open">打开组</button><button data-action="edit">修改组</button><button data-action="close">关闭组外窗口</button><button data-action="delete">删除组</button>'
-        : '<button data-action="save">保存组</button><button data-action="folder">添加文件夹</button><button data-action="file">添加工作区文件</button>';
-      panel.webview.html = `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src ${panel.webview.cspSource}; script-src 'nonce-${nonce}'"><link rel="stylesheet" href="${asset('editor.css')}"></head><body><main><header><small>工作区窗口组</small><h1>${escapeHtml(viewing?name:mode==='create'?'创建组':'修改组')}</h1></header>${viewing?'':`<label class="name">组名<input id="name" maxlength="120" value="${escapeHtml(name)}"></label>`}<section><h2>工作区 <small>${viewing?selected.size:candidates.size}</small></h2>${rows || '<p>没有可列出的工作区。</p>'}</section><footer>${actions}</footer><p role="status" id="status"></p></main><script nonce="${nonce}" src="${asset('editor.js')}"></script></body></html>`;
+      const tokens = { nonce, state: JSON.stringify({ mode, name, members }) };
+      panel.webview.html = fillEditorTemplate(editorTemplate, tokens);
     }
     function registerDetails(group: Group) {
       const previous = details.get(group.id);
@@ -136,7 +131,22 @@ export async function activate(context: vscode.ExtensionContext) {
             return;
           }
           live = await windows.live();
-          if (message.action === 'open') {
+          if (message.action === 'openMember' || message.action === 'closeMember') {
+            const member = latest.members.find(item => item.uri === message.uri);
+            if (!member) { return; }
+            const targets = memberWindows(member, live);
+            if (message.action === 'openMember') {
+              if (targets.length) { await panel.webview.postMessage('该工作区已在线。'); return; }
+              await vscode.commands.executeCommand('vscode.openFolder',vscode.Uri.parse(member.uri),{forceNewWindow:true});
+              await panel.webview.postMessage(`已请求打开“${member.name}”。`);
+            } else {
+              if (!targets.length) { await panel.webview.postMessage('该工作区已离线。'); return; }
+              const answer = await vscode.window.showWarningMessage(`关闭“${member.name}”的 ${targets.length} 个窗口？`, {modal:true,detail:displayLocation(member.uri)}, '关闭窗口');
+              if (answer !== '关闭窗口') { return; }
+              const skipped = await windows.closeOutside(targets);
+              await panel.webview.postMessage(`已请求关闭 ${targets.length-skipped} 个窗口，跳过 ${skipped} 个。`);
+            }
+          } else if (message.action === 'open') {
             const missing = base.members.filter(member => !live.some(item => item.member.uri === member.uri));
             const failed: string[] = [];
             for (const member of missing) {

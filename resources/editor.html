@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'nonce-{{nonce}}'; script-src 'nonce-{{nonce}}'">
+  <style nonce="{{nonce}}">
+    body { color: var(--vscode-foreground); font-family: var(--vscode-font-family); padding: 0 20px; }
+    main { max-width: 820px; margin: 36px auto; }
+    header, section { border-bottom: 1px solid var(--vscode-panel-border); padding-bottom: 14px; }
+    h1 { font-size: 26px; margin: 6px 0; overflow-wrap: anywhere; }
+    h2 { font-size: 15px; margin: 24px 0 8px; }
+    small, .status { color: var(--vscode-descriptionForeground); }
+    .name { display: grid; gap: 8px; margin: 20px 0; }
+    .name input { padding: 8px; color: var(--vscode-input-foreground); background: var(--vscode-input-background); border: 1px solid var(--vscode-input-border, transparent); }
+    .row { display: flex; align-items: center; gap: 12px; padding: 12px 10px; border-top: 1px solid var(--vscode-panel-border); border-inline-start: 3px solid transparent; }
+    .row span { min-width: 0; overflow-wrap: anywhere; }
+    .row small { display: block; margin-top: 4px; }
+    .row small, .row .status { color: inherit; }
+    .status { margin-left: auto; font-size: 12px; flex-shrink: 0; }
+    .row.online {
+      --online-accent: var(--vscode-testing-iconPassed, #388a34);
+      border-inline-start-color: var(--online-accent);
+      background-color: color-mix(in srgb, var(--online-accent) 12%, transparent);
+    }
+    .online .kind-icon, .online .status b { color: var(--online-accent); }
+    .status b { display: inline-flex; align-items: center; gap: 5px; }
+    .status b::before { content: ''; width: 7px; height: 7px; box-sizing: border-box; border: 1px solid currentColor; border-radius: 50%; }
+    .online .status b::before { background-color: currentColor; }
+    .offline { color: var(--vscode-descriptionForeground, #808080); }
+    .kind-icon { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; }
+    footer { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+    button {
+      box-sizing: content-box;
+      min-inline-size: 4em;
+      min-inline-size: 4ic;
+      padding: 7px 10px;
+      font-family: inherit;
+      white-space: nowrap;
+      cursor: pointer;
+      border: 1px solid var(--vscode-button-border, transparent);
+      border-radius: 3px;
+      color: var(--vscode-button-secondaryForeground);
+      background: var(--vscode-button-secondaryBackground);
+    }
+    button:hover { background: var(--vscode-button-secondaryHoverBackground, var(--vscode-button-hoverBackground)); }
+    footer button:first-child { color: var(--vscode-button-foreground); background: var(--vscode-button-background); }
+    footer button:first-child:hover { background: var(--vscode-button-hoverBackground); }
+    .row button { padding: 5px 8px; font-size: 12px; }
+    :focus-visible { outline: 1px solid var(--vscode-focusBorder); outline-offset: 2px; }
+    @media (max-width: 480px) {
+      .row { flex-wrap: wrap; }
+      .status { flex-shrink: 1; }
+      main { margin: 18px auto; }
+    }
+  </style>
+</head>
+<body data-state="{{state}}">
+  <main>
+    <header><small>工作区窗口组</small><h1></h1></header>
+    <label class="name">组名<input id="name" maxlength="120"></label>
+    <section>
+      <h2>工作区 <small id="count"></small></h2>
+      <p id="empty">没有可列出的工作区。</p>
+    </section>
+    <footer></footer>
+    <p role="status" id="status"></p>
+  </main>
+  <template id="edit-actions">
+    <button data-action="save">保存组</button>
+    <button data-action="folder">添加文件夹</button>
+    <button data-action="file">添加工作区文件</button>
+  </template>
+  <template id="view-actions">
+    <button data-action="open">打开组</button>
+    <button data-action="edit">修改组</button>
+    <button data-action="close">关闭组外窗口</button>
+    <button data-action="delete">删除组</button>
+  </template>
+  <template id="member-fields">
+    <input type="checkbox">
+    <svg class="kind-icon" viewBox="0 0 20 20" aria-hidden="true">
+      <path data-kind="folder" d="M2 4h5l2 2h9v10H2z"/>
+      <path data-kind="workspace" d="M4 2h8l4 4v12H4z M12 2v5h4 M7 10h6 M7 13h6"/>
+    </svg>
+    <span><strong></strong><small></small></span>
+    <span class="status"><span></span> · <b></b></span>
+    <button type="button" data-action></button>
+  </template>
+  <script nonce="{{nonce}}">
+    const api = acquireVsCodeApi();
+
+    function setOnline(row, online) {
+      row.classList.toggle('online', online);
+      row.classList.toggle('offline', !online);
+      row.querySelector('.status b').textContent = online ? '在线' : '离线';
+      const button = row.querySelector('button[data-action]');
+      if (button) {
+        button.dataset.action = online ? 'closeMember' : 'openMember';
+        button.textContent = online ? '关闭' : '打开';
+      }
+    }
+
+    const memberRows = [];
+    function sortByPresence() {
+      const section = document.querySelector('section');
+      const ordered = [...memberRows.filter(row => row.classList.contains('online')), ...memberRows.filter(row => row.classList.contains('offline'))];
+      let next = section.querySelector('.row');
+      for (const row of ordered) {
+        if (row === next) next = next.nextElementSibling;
+        else if (section.moveBefore) section.moveBefore(row, next);
+        else section.insertBefore(row, next);
+      }
+    }
+
+    function renderPage({mode, name, members}) {
+      const viewing = mode === 'view';
+      document.querySelector('h1').textContent = viewing ? name : mode === 'create' ? '创建组' : '修改组';
+      if (viewing) document.querySelector('.name').remove();
+      else document.querySelector('#name').value = name;
+      document.querySelector('#count').textContent = members.length;
+      document.querySelector('#empty').hidden = members.length > 0;
+      const actions = document.querySelector(viewing ? '#view-actions' : '#edit-actions');
+      document.querySelector('footer').append(actions.content.cloneNode(true));
+      const section = document.querySelector('section');
+      for (const member of members) {
+        const row = document.createElement(viewing ? 'div' : 'label');
+        row.className = 'row';
+        row.dataset.uri = member.uri;
+        row.append(document.querySelector('#member-fields').content.cloneNode(true));
+        const checkbox = row.querySelector('input');
+        if (viewing) checkbox.remove();
+        else {
+          checkbox.value = member.uri;
+          checkbox.checked = member.selected;
+          row.querySelector('button').remove();
+        }
+        const folder = member.kind === 'folder';
+        row.querySelector(folder ? '[data-kind="workspace"]' : '[data-kind="folder"]').remove();
+        row.querySelector('strong').textContent = member.name;
+        row.querySelector('small').textContent = member.location;
+        row.querySelector('.status span').textContent = folder ? '文件夹' : '工作区文件';
+        setOnline(row, member.online);
+        section.append(row);
+        memberRows.push(row);
+      }
+      sortByPresence();
+    }
+
+    renderPage(JSON.parse(document.body.dataset.state));
+    document.querySelector('section').addEventListener('click', event => {
+      const button = event.target.closest('.row button[data-action]');
+      if (button) api.postMessage({action:button.dataset.action, uri:button.closest('.row').dataset.uri});
+    });
+    document.querySelector('footer').addEventListener('click', event => {
+      const action = event.target.closest('button')?.dataset.action;
+      if (action) api.postMessage({ action, name: document.querySelector('#name')?.value, selected: memberRows.filter(row => row.querySelector('input:checked')).map(row => row.dataset.uri) });
+    });
+    function refreshPresence() {
+      if (!document.hidden) api.postMessage({action:'presence'});
+    }
+    window.addEventListener('message', event => {
+      if (event.data?.type !== 'presence') { document.querySelector('#status').textContent = event.data; return; }
+      const active = new Set(event.data.uris);
+      for (const row of memberRows) {
+        setOnline(row, active.has(row.dataset.uri));
+      }
+      sortByPresence();
+    });
+    document.addEventListener('visibilitychange', refreshPresence);
+    setInterval(refreshPresence, 2000);
+    refreshPresence();
+  </script>
+</body>
+</html>

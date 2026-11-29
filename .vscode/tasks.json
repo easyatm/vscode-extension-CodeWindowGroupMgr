@@ -25,7 +25,7 @@
 			"presentation": { "reveal": "always", "panel": "shared" }
 		},
 		{
-			"label": "运行扩展测试窗口（不调试）",
+			"label": "运行扩展测试窗口",
 			"type": "process",
 			"command": "node",
 			"args": ["${workspaceFolder}/.vscode/open-test-window.cjs", "${execPath}"],

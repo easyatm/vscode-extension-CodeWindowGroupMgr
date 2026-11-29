@@ -1,9 +1,15 @@
 {
   "name": "code-window-group-mgr",
-  "displayName": "工作区窗口组",
-  "description": "管理本地与远程工作区窗口组",
-  "version": "0.1.26112902",
+  "displayName": "%extension.displayName%",
+  "description": "%extension.description%",
+  "version": "0.1.26112903",
   "publisher": "easyatm",
+  "icon": "resources/windows.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/easyatm/vscode-extension-CodeWindowGroupMgr.git"
+  },
+  "keywords": ["workspace", "window groups", "multi-root", "remote-ssh", "wsl", "工作区", "窗口组"],
   "engines": {
     "vscode": "^1.100.0"
   },

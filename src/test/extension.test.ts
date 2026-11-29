@@ -1,9 +1,27 @@
 import * as assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { Script } from 'node:vm';
 import * as vscode from 'vscode';
 import { Group, GroupStore } from '../store';
-import { displayLocation } from '../extension';
+import { displayLocation, fillEditorTemplate } from '../extension';
 
 describe('扩展宿主', () => {
+  it('编辑器模板使用本次渲染的 nonce 加载内嵌样式和脚本', () => {
+    const extension = vscode.extensions.getExtension('easyatm.code-window-group-mgr')!;
+    const template = readFileSync(extension.extensionPath + '/resources/editor.html', 'utf8');
+    const html = fillEditorTemplate(template, { nonce: 'test', state: '{}' });
+    assert.match(html, /style-src 'nonce-test'; script-src 'nonce-test'/);
+    assert.match(html, /<style nonce="test">\s*\S/);
+    const script = html.match(/<script nonce="test">([\s\S]+?)<\/script>/);
+    assert.ok(script);
+    assert.doesNotThrow(() => new Script(script[1]));
+  });
+  it('页面模板转义属性值，组名中的占位符保持原样', () => {
+    const html = fillEditorTemplate('<body data-state="{{state}}"><script nonce="{{nonce}}">', {
+      state: JSON.stringify({name: '<开发> & "{{nonce}}"'}), nonce: 'test'
+    });
+    assert.equal(html, '<body data-state="{&quot;name&quot;:&quot;&lt;开发&gt; &amp; \\&quot;{{nonce}}\\&quot;&quot;}"><script nonce="test">');
+  });
   it('本机显示系统路径，远程显示连接目标并保留远程路径', () => {
     if (process.platform === 'win32') {
       assert.equal(displayLocation('file:///f%3A/My%20Project/out'),'F:\\My Project\\out');

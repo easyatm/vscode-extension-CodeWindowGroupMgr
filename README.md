@@ -1,24 +1,63 @@
-# 工作区窗口组
+# Workspace Window Groups
 
-在桌面版 VS Code 的本机端安装。打开活动栏的“工作区窗口组”，点击 **+**，在编辑器页面输入组名并勾选要保留的工作区。取消勾选不关闭窗口、不删除文件。
+<details>
+<summary>简体中文 · 工作区窗口组</summary>
 
-- 点击侧栏中的组查看成员；重复点击会切换到已打开的详情标签，不会重复打开。使用铅笔修改名称、勾选或移除成员，也可手动添加文件夹和 `.code-workspace`。
-- “打开组”向 VS Code 请求在新窗口打开当前未在线的成员；请求成功不表示 SSH 认证或 WSL 启动已完成。
-- 工作区列表用文件夹和文档图标区分类型，在线与离线状态使用不同的主题颜色并保留文字。列表和关闭确认框均显示本机系统路径或带连接目标的远程路径。
-- “关闭组外窗口”先列出目标，确认后由各窗口按 VS Code 原生流程关闭。空窗口、只打开单文件的窗口和未保存的临时工作区不参与；临时多根工作区需先另存为工作区文件。
-- 只发现使用同一扩展存储目录、扩展已激活且能响应的窗口。不读取 VS Code 私有数据库，不管理禁用扩展的窗口。可见页面每两秒刷新列表中各行的状态，名称、路径和图标随状态变色；刷新保留输入和勾选。重复修改同一组会回到已有的修改标签。执行组操作时会重新探测。
-- 本地和远程成员都保存完整入口 URI。WSL、Remote-SSH 的实际连接仍依赖对应的远程扩展、发行版和连接配置。
+把分散在多个 VS Code 窗口里的项目保存为一个组。例如，可以把 Windows 上的前端、WSL 中的后端和 SSH 主机上的配置工程保存为“开发环境”。下次打开这个组，只补开缺少的窗口，不会把它们合并为一个多根工作区。
 
-## 开发与验证
+## 开始使用
 
-在组的查看页点击“删除组”并确认即可移除该组，不会关闭窗口或删除成员文件；删除后可重新使用该组名。
+需要桌面版 VS Code 1.100.0 或更高版本。扩展 ID：`easyatm.code-window-group-mgr`。
 
-运行任务“打包 VSIX”或执行 `npm run package:vsix`，会更新版本号（`0.1.YYMMDDNN`，当天序号从 `01` 起）、编译，并在项目根目录生成 `.vsix` 安装包。不会发布到市场。
+1. 在本机安装扩展，打开需要归组的文件夹或 `.code-workspace`。使用 WSL 或 Remote-SSH 时无需在远端再安装此管理器。
+2. 打开活动栏的 **工作区窗口组**，点击 **+**。输入组名，取消勾选不需要的工作区，然后点击 **保存组**。取消勾选不会关闭窗口。
+3. 在侧栏点选组名，然后点击 **打开组**。已在线的工作区会跳过；其他窗口保持原样。
 
-组名在共享存储中唯一；忽略首尾空白和大小写，创建或改名遇到重名时不会覆盖其他组。
+## 管理组和窗口
 
-运行任务“运行扩展测试窗口（不调试）”使用当前 VS Code 和原用户数据打开新的开发窗口，不连接调试器。启动时只打开项目说明文件，不打开或恢复工作区。可重复运行后分别选择不同文件夹。其他已安装扩展在测试窗口中禁用，因此依赖第三方扩展的主题或功能可能与日常窗口不同。
+- **查看成员**：点击侧栏组名即可查看工作区路径和在线状态。在线成员排在前面，以色条和实心点标出；离线成员排在底部。远程路径会显示对应的 WSL 发行版或 SSH 主机，方便区分同名项目。
+- **修改组**：点击铅笔图标或 **修改组**，可以改名、勾选成员，或手动添加文件夹和 `.code-workspace` 文件。列表自动刷新时会保留输入和勾选；取消勾选并保存只会从组中移除成员，不会关闭窗口。
+- **打开或关闭成员**：点击 **打开组**，为每个离线成员分别打开一个窗口；也可以用成员右侧的按钮单独打开或关闭。关闭前会显示路径和匹配的窗口数，关闭后成员仍留在组内。
+- **关闭组外窗口**：先查看将要关闭的窗口列表，确认后再关闭。组内窗口保持打开；有未保存的修改时，仍由 VS Code 提示处理。
+- **删除组**：点击 **删除组** 并确认，只删除组记录，不会关闭窗口或删除项目文件。删除后可以重新使用该组名。
 
-`npm ci` 安装依赖；`npm test` 编译并运行存储与窗口通信测试；`npm run test:host` 在编译后运行 VS Code 宿主测试。按 F5 打开扩展开发窗口。跨窗口验收请确保每个测试窗口均已加载此扩展，普通窗口不一定加载 F5 调试的扩展。
+## 常见问题
 
-实机验收：分别打开本地、WSL、SSH 工作区，创建组时排除一个，关闭其余两个后恢复组；检查连接目标、文件夹或工作区文件身份不变。再用含未保存修改的组外窗口验证原生关闭确认及取消行为。
+**为什么有些窗口不在列表中？** 管理器只列出已加载本扩展、共享同一扩展存储目录且能响应的工作区窗口。空窗口和只打开单个文件的窗口不会登记。临时多根工作区需要先另存为 `.code-workspace`。
+
+**为什么改名时提示组名已存在？** 组名忽略首尾空白和大小写。创建或改名不会覆盖另一个组。
+
+**打开组会自动登录 SSH 或配置 WSL 吗？** 不会。打开组使用 VS Code 已有的远程连接配置。请先确认能在 VS Code 中单独打开对应项目；需要认证时，按远程扩展的提示操作。
+
+</details>
+
+<details open>
+<summary>English · Workspace Window Groups</summary>
+
+Save projects from separate VS Code windows as a named group. For example, a “Development” group might include a frontend on Windows, a backend in WSL, and a configuration project on an SSH host. Reopening the group opens only the missing workspaces. Each keeps its own window; the projects are not merged into a multi-root workspace.
+
+## Getting started
+
+Requires VS Code Desktop 1.100.0 or later. Extension ID: `easyatm.code-window-group-mgr`.
+
+1. Install the extension locally and open the folders or `.code-workspace` files you want to group. For WSL and Remote-SSH, you do not need to install this manager on the remote side.
+2. Select the overlapping-windows icon in the Activity Bar and click **+**. Enter a group name, clear the checkboxes for any workspaces you want to leave out, and click **Save group (保存组)**. Clearing a checkbox does not close the window.
+3. Select the group in the sidebar and click **Open group (打开组)**. Workspaces that are already open are skipped, and other windows are left alone.
+
+## Managing groups and windows
+
+- **View members:** Select a group in the sidebar to see each workspace’s path and status. Online members appear first, marked with a colored bar and a solid dot. Offline members appear at the bottom. Remote paths include the WSL distribution or SSH host so you can tell projects with the same name apart.
+- **Edit a group:** Click the pencil icon or **Edit group (修改组)** to rename the group, change its members, or add a folder or `.code-workspace` file manually. Automatic status updates preserve your edits and selections. Clearing a checkbox and saving removes the workspace from the group without closing its window.
+- **Open or close members:** **Open group (打开组)** opens each offline member in a separate window. Use the button beside a member to open or close just that workspace. Before closing, the manager shows the path and the number of matching windows. The workspace stays in the group.
+- **Close windows outside the group:** Click **Close windows outside the group (关闭组外窗口)** to review the list before confirming. Group members stay open, and VS Code handles any prompts for unsaved changes.
+- **Delete a group:** Click **Delete group (删除组)** and confirm. This removes only the group record, without closing windows or deleting project files. You can reuse the name afterward.
+
+## Frequently asked questions
+
+**Why are some windows missing from the list?** A workspace window must have the extension loaded, share the same extension storage directory, and respond to the manager. Empty windows and windows with only a single file are not listed. For an untitled multi-root workspace, save it as a `.code-workspace` file first.
+
+**Why does the manager say the group name already exists?** Group names are compared without regard to capitalization or leading and trailing whitespace. Creating or renaming a group never overwrites another group.
+
+**Does opening a group sign me in to SSH or set up WSL?** No. The manager uses your existing VS Code remote connection settings. First check that you can open the project on its own in VS Code. If authentication is required, follow the prompts from the remote extension.
+
+</details>

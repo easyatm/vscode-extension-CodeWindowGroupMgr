@@ -9,7 +9,9 @@ async function openWindow() {
   const cache = path.join(root, '.vscode-test', 'dev-entries');
   await fs.mkdir(cache, {recursive:true});
   const entry = await fs.mkdtemp(path.join(cache, 'window-'));
-  await fs.copyFile(path.join(root,'package.json'), path.join(entry,'package.json'));
+  for (const file of ['package.json','package.nls.json','package.nls.zh-cn.json']) {
+    await fs.copyFile(path.join(root,file), path.join(entry,file));
+  }
   for (const directory of ['out','resources','node_modules']) {
     await fs.symlink(path.join(root,directory), path.join(entry,directory), 'junction');
   }

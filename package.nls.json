@@ -1,0 +1,4 @@
+{
+  "extension.displayName": "Workspace Window Groups",
+  "extension.description": "Save open VS Code workspaces as a named group, reopen missing windows, or close windows outside the group. Supports local folders, workspace files, WSL and Remote-SSH."
+}
