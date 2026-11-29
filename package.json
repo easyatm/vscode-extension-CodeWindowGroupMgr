@@ -2,7 +2,7 @@
   "name": "code-window-group-mgr",
   "displayName": "%extension.displayName%",
   "description": "%extension.description%",
-  "version": "0.1.26112906",
+  "version": "0.1.26112908",
   "publisher": "easyatm",
   "icon": "resources/windows.png",
   "repository": {
@@ -39,7 +39,8 @@
     "package:vsix": "npm run bump-version && vsce package --allow-missing-repository --skip-license",
     "vscode:prepublish": "npm run compile",
     "test": "npm run compile && mocha out/test/store.test.js",
-    "test:host": "vscode-test"
+    "test:host": "vscode-test",
+    "publish:vsce": "npx @vscode/vsce publish"
   },
   "devDependencies": {
     "@types/mocha": "^10.0.0",

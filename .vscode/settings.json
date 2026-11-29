@@ -1,0 +1,5 @@
+{
+    "runTasks.renamedTaskLabels": {
+        "npm:root:publish:vsce": "发布扩展"
+    }
+}
