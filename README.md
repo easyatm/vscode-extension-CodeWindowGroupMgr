@@ -1,7 +1,7 @@
 # Workspace Window Groups
 
 <details>
-<summary>简体中文 · 工作区窗口组</summary>
+<summary>简体中文</summary>
 
 把分散在多个 VS Code 窗口里的项目保存为一个组。例如，可以把 Windows 上的前端、WSL 中的后端和 SSH 主机上的配置工程保存为“开发环境”。下次打开这个组，只补开缺少的窗口，不会把它们合并为一个多根工作区。
 
@@ -31,8 +31,7 @@
 
 </details>
 
-<details open>
-<summary>English · Workspace Window Groups</summary>
+----
 
 Save projects from separate VS Code windows as a named group. For example, a “Development” group might include a frontend on Windows, a backend in WSL, and a configuration project on an SSH host. Reopening the group opens only the missing workspaces. Each keeps its own window; the projects are not merged into a multi-root workspace.
 
@@ -60,4 +59,3 @@ Requires VS Code Desktop 1.100.0 or later. Extension ID: `easyatm.code-window-gr
 
 **Does opening a group sign me in to SSH or set up WSL?** No. The manager uses your existing VS Code remote connection settings. First check that you can open the project on its own in VS Code. If authentication is required, follow the prompts from the remote extension.
 
-</details>
