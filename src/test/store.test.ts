@@ -31,10 +31,10 @@ describe('工作区组', () => {
     const group = await store.save(undefined,'原始',[folder]);
     const other = await store.save(undefined,'保留',[folder]);
     const latest = await store.save(group,'修改后',[remote]);
-    await assert.rejects(store.remove(group), /已在其他窗口修改/);
+    await assert.rejects(store.remove(group), /modified in another window/i);
     await store.remove(latest);
     assert.deepEqual(await new GroupStore(directory).list(),[other]);
-    await assert.rejects(store.save(latest,'旧编辑页',[folder]), /已在其他窗口修改/);
+    await assert.rejects(store.save(latest,'旧编辑页',[folder]), /modified in another window/i);
     assert.notEqual((await store.save(undefined,'修改后',[folder])).id, latest.id);
   });
   it('并发创建与改名都不能占用其他组的名称', async () => {
@@ -42,7 +42,7 @@ describe('工作区组', () => {
     const result = await Promise.allSettled([' Dev ','dev'].map(name => new GroupStore(directory).save(undefined,name,[folder])));
     assert.equal(result.filter(item => item.status === 'fulfilled').length,1);
     const other = await store.save(undefined,'其他',[remote]);
-    await assert.rejects(store.save(other,'DEV',[remote]),/已存在/);
+    await assert.rejects(store.save(other,'DEV',[remote]),/already exists/i);
     await store.save(other,'其他',[folder]);
   });
   it('单成员操作仅匹配该 URI，不影响另一主机的同名成员', () => {

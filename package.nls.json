@@ -1,4 +1,10 @@
 {
   "extension.displayName": "Workspace Window Groups",
-  "extension.description": "Save open VS Code workspaces as a named group, reopen missing windows, or close windows outside the group. Supports local folders, workspace files, WSL and Remote-SSH."
+  "extension.description": "Save open VS Code workspaces as a named group, reopen missing windows, or close windows outside the group. Supports local folders, workspace files, WSL and Remote-SSH.",
+  "view.containerTitle": "Workspace Window Groups",
+  "view.groups": "Workspace Groups",
+  "view.welcome": "No workspace groups yet.\n[Create a group](command:windowGroups.create)",
+  "command.create": "Create Workspace Group",
+  "command.edit": "Edit Workspace Group",
+  "command.view": "View Workspace Group"
 }

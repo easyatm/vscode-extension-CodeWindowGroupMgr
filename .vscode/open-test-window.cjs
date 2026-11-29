@@ -12,7 +12,7 @@ async function openWindow() {
   for (const file of ['package.json','package.nls.json','package.nls.zh-cn.json']) {
     await fs.copyFile(path.join(root,file), path.join(entry,file));
   }
-  for (const directory of ['out','resources','node_modules']) {
+  for (const directory of ['out','resources','node_modules',require('../package.json').l10n]) {
     await fs.symlink(path.join(root,directory), path.join(entry,directory), 'junction');
   }
   const env = {...process.env};

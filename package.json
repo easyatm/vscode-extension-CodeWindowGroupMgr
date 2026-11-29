@@ -2,7 +2,7 @@
   "name": "code-window-group-mgr",
   "displayName": "%extension.displayName%",
   "description": "%extension.description%",
-  "version": "0.1.26112905",
+  "version": "0.1.26112906",
   "publisher": "easyatm",
   "icon": "resources/windows.png",
   "repository": {
@@ -31,6 +31,7 @@
     "onStartupFinished"
   ],
   "main": "./out/extension.js",
+  "l10n": "./l10n",
   "scripts": {
     "compile": "tsc -p ./",
     "watch": "tsc -watch -p ./",
@@ -56,7 +57,7 @@
       "activitybar": [
         {
           "id": "windowGroups",
-          "title": "工作区窗口组",
+          "title": "%view.containerTitle%",
           "icon": "resources/windows.svg"
         }
       ]
@@ -65,30 +66,30 @@
       "windowGroups": [
         {
           "id": "windowGroups.list",
-          "name": "工作区组"
+          "name": "%view.groups%"
         }
       ]
     },
     "viewsWelcome": [
       {
         "view": "windowGroups.list",
-        "contents": "还没有工作区组。\n[创建组](command:windowGroups.create)"
+        "contents": "%view.welcome%"
       }
     ],
     "commands": [
       {
         "command": "windowGroups.create",
-        "title": "创建工作区组",
+        "title": "%command.create%",
         "icon": "$(add)"
       },
       {
         "command": "windowGroups.edit",
-        "title": "修改工作区组",
+        "title": "%command.edit%",
         "icon": "$(edit)"
       },
       {
         "command": "windowGroups.view",
-        "title": "查看工作区组",
+        "title": "%command.view%",
         "icon": "$(open-preview)"
       }
     ],

@@ -24,7 +24,7 @@ export class GroupStore {
 
   async save(base: Group | undefined, name: string, members: Member[]): Promise<Group> {
     name = name.trim();
-    if (!name || !members.length) { throw new Error('请输入组名并至少选择一个工作区。'); }
+    if (!name || !members.length) { throw new Error('Please enter a group name and select at least one workspace.'); }
     const group = { id: base?.id ?? randomUUID(), version: (base?.version ?? 0) + 1, name,
       members: [...new Map(members.map(member => [member.uri, member])).values()] };
     await fs.mkdir(this.directory, { recursive: true });
@@ -32,7 +32,7 @@ export class GroupStore {
     try {
       const key = name.normalize('NFC').toLowerCase();
       if ((await this.list()).some(other => other.id !== group.id && other.name.trim().normalize('NFC').toLowerCase() === key)) {
-        throw new Error(`组名“${name}”已存在，请使用其他名称。`);
+        throw new Error(`A group named “${name}” already exists. Choose a different name.`);
       }
       await this.publish(group);
       return group;
@@ -49,7 +49,7 @@ export class GroupStore {
     try {
       await fs.link(temp, path.join(this.directory, `${group.id}.${group.version}.json`));
     } catch (error) {
-      if ((error as NodeJS.ErrnoException).code === 'EEXIST') { throw new Error('组已在其他窗口修改，请重新打开编辑页面。'); }
+      if ((error as NodeJS.ErrnoException).code === 'EEXIST') { throw new Error('This group was modified in another window. Reopen the editor and try again.'); }
       throw error;
     } finally { await fs.unlink(temp); }
   }

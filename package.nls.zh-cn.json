@@ -1,4 +1,10 @@
 {
   "extension.displayName": "工作区窗口组",
-  "extension.description": "将打开的工作区保存为组，一次打开缺少的窗口，或关闭组外窗口。支持本地文件夹、工作区文件、WSL 和 Remote-SSH。"
+  "extension.description": "将打开的工作区保存为组，一次打开缺少的窗口，或关闭组外窗口。支持本地文件夹、工作区文件、WSL 和 Remote-SSH。",
+  "view.containerTitle": "工作区窗口组",
+  "view.groups": "工作区组",
+  "view.welcome": "还没有工作区组。\n[创建组](command:windowGroups.create)",
+  "command.create": "创建工作区组",
+  "command.edit": "修改工作区组",
+  "command.view": "查看工作区组"
 }

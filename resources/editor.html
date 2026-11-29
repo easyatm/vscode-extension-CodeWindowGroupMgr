@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="{{language}}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -55,27 +55,27 @@
     }
   </style>
 </head>
-<body data-state="{{state}}">
+<body data-state="{{state}}" data-messages="{{messages}}">
   <main>
-    <header><small>工作区窗口组</small><h1></h1></header>
-    <label class="name">组名<input id="name" maxlength="120"></label>
+    <header><small data-i18n="Workspace Window Groups"></small><h1></h1></header>
+    <label class="name"><span data-i18n="Group name"></span><input id="name" maxlength="120"></label>
     <section>
-      <h2>工作区 <small id="count"></small></h2>
-      <p id="empty">没有可列出的工作区。</p>
+      <h2><span data-i18n="Workspaces"></span> <small id="count"></small></h2>
+      <p id="empty" data-i18n="No workspaces to display."></p>
     </section>
     <footer></footer>
     <p role="status" id="status"></p>
   </main>
   <template id="edit-actions">
-    <button data-action="save">保存组</button>
-    <button data-action="folder">添加文件夹</button>
-    <button data-action="file">添加工作区文件</button>
+    <button data-action="save" data-i18n="Save group"></button>
+    <button data-action="folder" data-i18n="Add folder"></button>
+    <button data-action="file" data-i18n="Add workspace file"></button>
   </template>
   <template id="view-actions">
-    <button data-action="open">打开组</button>
-    <button data-action="edit">修改组</button>
-    <button data-action="close">关闭组外窗口</button>
-    <button data-action="delete">删除组</button>
+    <button data-action="open" data-i18n="Open group"></button>
+    <button data-action="edit" data-i18n="Edit group"></button>
+    <button data-action="close" data-i18n="Close windows outside the group"></button>
+    <button data-action="delete" data-i18n="Delete group"></button>
   </template>
   <template id="member-fields">
     <input type="checkbox">
@@ -88,16 +88,24 @@
     <button type="button" data-action></button>
   </template>
   <script nonce="{{nonce}}">
+    const messages = JSON.parse(document.body.dataset.messages);
+    const text = key => messages[key] ?? key;
+    function localize(root) {
+      for (const element of root.querySelectorAll('[data-i18n]')) {
+        element.textContent = text(element.dataset.i18n);
+      }
+    }
+    localize(document);
     const api = acquireVsCodeApi();
 
     function setOnline(row, online) {
       row.classList.toggle('online', online);
       row.classList.toggle('offline', !online);
-      row.querySelector('.status b').textContent = online ? '在线' : '离线';
+      row.querySelector('.status b').textContent = text(online ? 'Online' : 'Offline');
       const button = row.querySelector('button[data-action]');
       if (button) {
         button.dataset.action = online ? 'closeMember' : 'openMember';
-        button.textContent = online ? '关闭' : '打开';
+        button.textContent = text(online ? 'Close' : 'Open');
       }
     }
 
@@ -115,13 +123,14 @@
 
     function renderPage({mode, name, members}) {
       const viewing = mode === 'view';
-      document.querySelector('h1').textContent = viewing ? name : mode === 'create' ? '创建组' : '修改组';
+      document.querySelector('h1').textContent = viewing ? name : text(mode === 'create' ? 'Create group' : 'Edit group');
       if (viewing) document.querySelector('.name').remove();
       else document.querySelector('#name').value = name;
       document.querySelector('#count').textContent = members.length;
       document.querySelector('#empty').hidden = members.length > 0;
-      const actions = document.querySelector(viewing ? '#view-actions' : '#edit-actions');
-      document.querySelector('footer').append(actions.content.cloneNode(true));
+      const actions = document.querySelector(viewing ? '#view-actions' : '#edit-actions').content.cloneNode(true);
+      localize(actions);
+      document.querySelector('footer').append(actions);
       const section = document.querySelector('section');
       for (const member of members) {
         const row = document.createElement(viewing ? 'div' : 'label');
@@ -139,7 +148,7 @@
         row.querySelector(folder ? '[data-kind="workspace"]' : '[data-kind="folder"]').remove();
         row.querySelector('strong').textContent = member.name;
         row.querySelector('small').textContent = member.location;
-        row.querySelector('.status span').textContent = folder ? '文件夹' : '工作区文件';
+        row.querySelector('.status span').textContent = text(folder ? 'Folder' : 'Workspace file');
         setOnline(row, member.online);
         section.append(row);
         memberRows.push(row);

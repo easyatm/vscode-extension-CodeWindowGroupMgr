@@ -7,7 +7,7 @@
 
 ## 开始使用
 
-需要桌面版 VS Code 1.100.0 或更高版本。扩展 ID：`easyatm.code-window-group-mgr`。
+需要桌面版 VS Code 1.100.0 或更高版本。扩展 ID：`easyatm.code-window-group-mgr`。界面跟随 VS Code 的显示语言，支持简体中文，其他语言默认显示英文。
 
 1. 在本机安装扩展，打开需要归组的文件夹或 `.code-workspace`。使用 WSL 或 Remote-SSH 时无需在远端再安装此管理器。
 2. 打开活动栏的 **工作区窗口组**，点击 **+**。输入组名，取消勾选不需要的工作区，然后点击 **保存组**。取消勾选不会关闭窗口。
@@ -38,7 +38,7 @@ Save projects from separate VS Code windows as a named group. For example, a “
 
 ## Getting started
 
-Requires VS Code Desktop 1.100.0 or later. Extension ID: `easyatm.code-window-group-mgr`.
+Requires VS Code Desktop 1.100.0 or later. Extension ID: `easyatm.code-window-group-mgr`. The interface follows VS Code’s display language, with Simplified Chinese support and English as the default.
 
 1. Install the extension locally and open the folders or `.code-workspace` files you want to group. For WSL and Remote-SSH, you do not need to install this manager on the remote side.
 2. Select the overlapping-windows icon in the Activity Bar and click **+**. Enter a group name, clear the checkboxes for any workspaces you want to leave out, and click **Save group**. Clearing a checkbox does not close the window.
